@@ -1,10 +1,13 @@
 package com.example.dealo.data.model
 
-import com.google.gson.annotations.SerializedName
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
+
+@Entity(tableName = "activeStores")
 data class Store(
-    @SerializedName("storeID") val storeID: String,
-    @SerializedName("storeName") val storeName: String,
-    @SerializedName("isActive") val active: Int,
+    @PrimaryKey val storeID: String,
+    val storeName: String,
+    val active: Int,
     val images: StoreImages
 )

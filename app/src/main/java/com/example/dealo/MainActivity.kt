@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
 
     private val repository = DealRepository(
         api = ApiClient.api,
-        pagesPerBatch = 10
+        pagesPerBatch = 4
     )
 
     private val viewModel: DealViewModel by viewModels {
@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         viewModel.loadStores()
-        viewModel.loadDeals("1")
+        viewModel.loadDeals("3")
 
         setContent {
             DealoTheme {

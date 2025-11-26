@@ -1,11 +1,14 @@
 package com.example.dealo.data.model
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
+@Entity(tableName = "deals")
 data class GameDeal(
-    val internalName: String,
+    @PrimaryKey val internalName: String,
+    @PrimaryKey val dealID: String,
     val title: String,
     val metacriticLink: String? = null,
-    val dealID: String,
     val storeID: String,
     val gameID: String,
     val salePrice: String,
