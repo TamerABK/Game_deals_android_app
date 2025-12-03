@@ -16,4 +16,10 @@ interface ApiService {
 
     @GET("stores")
     suspend fun getStores(): List<Store>
+
+    @GET("games")
+    suspend fun searchGames(
+        @Query("title") title: String,
+        @Query("limit") limit: Int = 20
+    ): List<GameDeal>
 }

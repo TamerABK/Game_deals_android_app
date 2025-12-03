@@ -1,6 +1,7 @@
 package com.example.dealo.ui.viewmodel
 
 import android.util.Log
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dealo.data.model.GameDeal
@@ -19,28 +20,46 @@ class DealViewModel(private val repository: DealRepository) : ViewModel() {
 
     private val _stores = MutableStateFlow<List<Store>>(emptyList())
     val stores: StateFlow<List<Store>> = _stores
+
+    private val imageSizeCache = mutableStateMapOf<String, Pair<Int, Int>>()
     private var lastStoreIdRequested: String? = null
-    fun loadDeals(storeId: String? = null, force: Boolean = false) {
+
+
+    fun getSizeCache(): Map<String, Pair<Int,Int>> {
+        return imageSizeCache
+    }
+
+    fun addToSizeCache(key: String, size: Pair<Int,Int>) {
+        imageSizeCache[key] = size
+    }
+    fun loadDeals(storeId: String,  wifiAvailable: Boolean  ,force: Boolean = false) {
         viewModelScope.launch {
             if (!force && _deals.value.isNotEmpty() && lastStoreIdRequested == storeId) {
                 Log.d("DealViewModel", "Skipping loadDeals — already loaded for storeId=$storeId")
                 return@launch
             }
 
-            _deals.value = repository.getDeals(storeId)
+            if (wifiAvailable){
+                _deals.value +=  repository.getDeals(storeId, reset = true)
+            }else{
+                _deals.value =  repository.getCachedDealsByStore(storeId = storeId)
+            }
             lastStoreIdRequested = storeId
             Log.i("DealViewModel", "Loaded ${_deals.value.size} deals for storeId=$storeId")
         }
     }
 
-    fun loadStores(force: Boolean = false) {
+    fun loadStores( wifiAvailable: Boolean, force: Boolean = false) {
         viewModelScope.launch {
             if (!force && _stores.value.isNotEmpty()) {
                 Log.d("DealViewModel", "Skipping loadStores — already loaded")
                 return@launch
             }
-
-            _stores.value = repository.getActiveStores()
+                if (wifiAvailable) {
+                    _stores.value = repository.getActiveStores()
+                }else{
+                    _stores.value = repository.getCachedStores()
+                }
             Log.d("DealViewModel", "Loaded ${_stores.value.size} stores")
         }
     }

@@ -3,10 +3,10 @@ package com.example.dealo.data.model
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "deals")
+@Entity(tableName = "deals", primaryKeys = ["internalName", "dealID"])
 data class GameDeal(
-    @PrimaryKey val internalName: String,
-    @PrimaryKey val dealID: String,
+    val internalName: String,
+    val dealID: String,
     val title: String,
     val metacriticLink: String? = null,
     val storeID: String,
