@@ -50,17 +50,7 @@ class DealRepository(
                 }
             }
 
-
-            fun parsePrice(s: String): Double {
-                val cleaned = s.replace("[^0-9.]".toRegex(), "")
-                return cleaned.toDoubleOrNull() ?: Double.MAX_VALUE
-            }
-
-            val dedupedNewDeals = newDeals
-                .groupBy { it.title.trim().lowercase(Locale.ROOT) }
-                .mapNotNull { (_, list) ->
-                    list.minByOrNull { parsePrice(it.salePrice) }
-                }
+            val dedupedNewDeals = dedupeDeals(newDeals)
 
             cachedDeals.addAll(dedupedNewDeals)
             currentPage.addAndGet(pagesPerBatch)
@@ -125,9 +115,50 @@ class DealRepository(
         }
     }
 
+    suspend fun searchCachedDeals(query: String): List<GameDeal> {
+        return withContext(Dispatchers.IO) {
+            val filtered = cachedDeals.filter {
+                it.title.contains(query, ignoreCase = true)
+            }
+            Log.d("DealRepository", "Found ${filtered.size} cached deals matching query \"$query\"")
+            return@withContext filtered
+        }
+    }
+
+    suspend fun searchByTitle(title: String): List<GameDeal> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val deals = api.searchGames(title = title)
+                Log.d("DealRepository", "Found ${deals.size} deals from API matching title \"$title\"")
+                val dedupedNewDeals = dedupeDeals(deals)
+                cachedDeals.addAll(dedupedNewDeals)
+                db.dealDao().insertDeals(dedupedNewDeals)
+                return@withContext dedupedNewDeals
+            } catch (e: Exception) {
+                Log.e("DealRepository", "Error searching deals by title \"$title\": ${e.message}")
+                return@withContext emptyList()
+            }
+        }
+    }
+
     fun resetPaging() {
         Log.d("DealRepository", "Manual paging reset")
         currentPage.set(0)
         cachedDeals.clear()
     }
+}
+
+fun dedupeDeals(deals: List<GameDeal>): List<GameDeal> {
+    if (deals.isEmpty()) return emptyList()
+
+    fun parsePrice(s: String): Double {
+        val cleaned = s.replace("[^0-9.]".toRegex(), "")
+        return cleaned.toDoubleOrNull() ?: Double.MAX_VALUE
+    }
+
+    return deals
+        .groupBy { it.title.trim().lowercase(Locale.ROOT) }
+        .mapNotNull { (_, list) ->
+            list.minByOrNull { parsePrice(it.salePrice) }
+        }
 }

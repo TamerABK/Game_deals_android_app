@@ -24,9 +24,26 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.dealo.R
+import com.example.dealo.ui.theme.ChipYellow
+import com.example.dealo.ui.theme.seacrhBarTextStyle
 
 @Composable
 fun YellowCardWithShadow(
@@ -58,7 +75,7 @@ fun YellowCardWithShadow(
 
         Box(
             modifier = Modifier
-                .background(Color(0xFFFFEF38))
+                .background(ChipYellow)
                 .height(32.dp)
                 .fillMaxWidth()
         ) {
@@ -67,34 +84,64 @@ fun YellowCardWithShadow(
     }
 }
 
+
+
 @Composable
-fun SearchBar(value: String, onValueChange: (String) -> Unit) {
-    YellowCardWithShadow(modifier = Modifier.fillMaxWidth(0.65f).padding(horizontal = 10.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.search_icon),
-                contentDescription = "Search",
-                tint = Color.Black,
-                modifier = Modifier.padding(horizontal =6.dp, vertical =6.dp).size(20.dp)
-            )
+fun SearchBar(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onClick: (String) ->Unit,
+    cursorWidth: Dp = 2.dp,
+    cursorHeightFactor: Float = 0.7f
+) {
+
+    var tfv by remember { mutableStateOf(TextFieldValue(text = value)) }
+    LaunchedEffect(value) {
+        if (value != tfv.text) tfv = tfv.copy(text = value)
+    }
+
+    var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val cursorColor = Color.Black
+    val density = LocalDensity.current
+
+    YellowCardWithShadow(modifier = Modifier.fillMaxWidth(1f).padding(horizontal = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            IconButton(
+                onClick = { onClick(tfv.text) }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.search_icon),
+                    contentDescription = "Search",
+                    tint = Color.Black,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp).size(20.dp)
+                )
+            }
             Spacer(Modifier.width(18.dp))
+
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+                value = tfv,
+                onValueChange = {
+                    tfv = it
+                    onValueChange(it.text)
+                },
                 singleLine = true,
+                cursorBrush = SolidColor(Color.Transparent), // hide default cursor
+                onTextLayout = { layoutResult = it },
+                textStyle = seacrhBarTextStyle,
                 modifier = Modifier
                     .weight(1f)
-                    .align(Alignment.CenterVertically),
-                textStyle = LocalTextStyle.current.copy(
-                    color = Color.Black,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-
+                    .align(Alignment.CenterVertically)
+                    .drawBehind {
+                        val lr = layoutResult ?: return@drawBehind
+                        val sel = tfv.selection
+                        val offset = sel.end.coerceIn(0, tfv.text.length)
+                        val rect = lr.getCursorRect(offset) // caret rect
+                        val cw = with(density) { cursorWidth.toPx() }
+                        val ch = rect.height * cursorHeightFactor
+                        val cx = rect.left
+                        val cy = rect.top + (rect.height - ch) / 2f
+                        drawRect(color = cursorColor, topLeft = Offset(cx, cy), size = Size(cw, ch))
+                    }
             )
         }
     }

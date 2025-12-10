@@ -38,3 +38,22 @@ J'ai changer la facon que ces Card sont cree pour avoir une experience de scroll
 ### SearchBar
 
 J'ai commencer a travailler sur la SearchBar, j'ai cree le design de base. L'AI m'a aide a positionner l'element noir par rapport au box jaune.
+
+## Seance 10/12/2025
+
+### SearchBar
+
+J'ai ajouter la fonctionaite a SearchBar en deux cas. Le premier cas est onValueChange qui filtre parmis les cached deals dans DealRepository a chaque touche du clavier, et le second quand le search icon est clicke ou si il y a une connection internet, fait un appele a l'api et cela est pour eviter de se rate limiter par l'API.
+J'ai ajoute les fonction necessaire dans le viewmodel et repository, aussi qu'un nouveau appel dans ApiService.
+J'ai aussi fait des ajustements esthetiques a la SearchBar.
+
+### Theme
+
+J'ai finalement ajoute les couleurs, typographies et background de l'application. Aussi qu'importer deux fonts.
+
+### PromoCard + GameList
+
+J'ai encore fait des ajustements a comment les PromoCard affichent les images car pour les Stores qui rend des images de ratio different, des problemes de cropping survenait. 
+J'espere que cette fois c'est la bonne :) . Puis avec l'aide de l'AI j'ai essaye d'integrer un "tire ver le bas pour loader plus" dans GameList qui prend le over scrolling a la fin de la liste et fait un appele API quand l'utilisateur tire plus que le taux definit.
+Je me suis fait blocker temporairement par l'API car j'ai oublier de limiter les appels dans mon premier test.
+

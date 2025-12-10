@@ -10,18 +10,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import coil.compose.AsyncImage
+import com.example.dealo.ui.theme.ChipText
+import com.example.dealo.ui.theme.ChipYellow
 
 @Composable
 fun PromoCard(
@@ -29,8 +28,13 @@ fun PromoCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 24.dp,
     cardWidth: Dp = 260.dp,
+    maxCardWidth: Dp = 1000.dp,
+    minCardWidth: Dp = 0.dp,
+    minCardHeight: Dp = 0.dp,
     imageSizeCache: Map<String, Pair<Int, Int>>,
-    onImageSizeReady: (String, Pair<Int, Int>) -> Unit = { _, _ -> }
+    onImageSizeReady: (String, Pair<Int, Int>) -> Unit = { _, _ -> },
+    landscapeAspectRatio: Float = 24f / 9f,
+    portraitAspectRatio: Float = 12f / 16f
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -64,25 +68,39 @@ fun PromoCard(
         return
     }
 
+    val (imgW, imgH) = cached ?: Pair(1, 1)
+    val imageRatio = if (imgH > 0) imgW.toFloat() / imgH.toFloat() else 1f
+    val chosenAspectRatio = if (imgW >= imgH) landscapeAspectRatio else portraitAspectRatio
 
-    val validSizes = imageSizeCache.values.filter { it.first > 0 && it.second > 0 }
-    val (widestPx, tallestPx) = if (validSizes.isNotEmpty()) {
-        val maxW = validSizes.maxOf { it.first }
-        val maxH = validSizes.maxOf { it.second }
-        Pair(maxW, maxH)
-    } else {
-        Pair(cached.first, cached.second)
+
+    val baseWidthPx = with(density) { cardWidth.toPx() }
+    val maxWidthPx = with(density) { maxCardWidth.toPx() }
+    val minWidthPx = with(density) { minCardWidth.toPx() }
+    val requiredWidthPx = with(density) { (minCardHeight * chosenAspectRatio).toPx() }
+
+
+    var finalWidthPx = maxOf(baseWidthPx, minWidthPx, requiredWidthPx).coerceAtMost(maxWidthPx)
+
+
+    var cardHeightPx = finalWidthPx / chosenAspectRatio
+
+
+    val neededWidthForFullImagePx = cardHeightPx * imageRatio
+
+
+    if (neededWidthForFullImagePx > finalWidthPx) {
+        finalWidthPx = neededWidthForFullImagePx.coerceAtMost(maxWidthPx)
+
+        cardHeightPx = finalWidthPx / chosenAspectRatio
     }
 
-    val availableWidthPx = with(density) { cardWidth.toPx() }
-    val scale = if (widestPx > 0) availableWidthPx / widestPx.toFloat() else 1f
-    val targetHeightPx = tallestPx * scale
-    val cardHeight = with(density) { targetHeightPx.toDp() }
+    val finalCardWidth = with(density) { finalWidthPx.toDp() }
+    val finalCardHeight = with(density) { cardHeightPx.toDp() }
 
     Card(
         modifier = modifier
-            .width(cardWidth)
-            .height(cardHeight),
+            .width(finalCardWidth)
+            .height(finalCardHeight),
         shape = RoundedCornerShape(cornerRadius)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -97,24 +115,25 @@ fun PromoCard(
                 modifier = Modifier.fillMaxSize()
             )
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(23.dp)
-                    .align(Alignment.BottomEnd)
-                    .offset(x = 90.dp, y = (-10).dp)
-                    .graphicsLayer { rotationZ = -45f }
-                    .background(Color(0xFFFFE66D))
-            ) {
-                Text(
-                    text = (deal.savings.take(2).ifBlank { "0" } + "% OFF"),
-                    color = Color.Black,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
+            val savingsValue = deal.savings.filter { it.isDigit() }.toIntOrNull() ?: 0
+            if (savingsValue > 0) {
+                Box(
                     modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(start = 36.dp, end = 12.dp)
-                )
+                        .fillMaxWidth()
+                        .height(23.dp)
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 90.dp, y = (-10).dp)
+                        .graphicsLayer { rotationZ = -45f }
+                        .background(ChipYellow)
+                ) {
+                    Text(
+                        text = (deal.savings.take(2).ifBlank { "0" } + "% OFF"),
+                        style = ChipText,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(start = 36.dp, end = 12.dp, bottom = 1.dp)
+                    )
+                }
             }
         }
     }

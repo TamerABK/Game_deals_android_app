@@ -63,4 +63,28 @@ class DealViewModel(private val repository: DealRepository) : ViewModel() {
             Log.d("DealViewModel", "Loaded ${_stores.value.size} stores")
         }
     }
+
+    fun loadMoreDeals(){
+        viewModelScope.launch {
+            _deals.value += repository.getDeals(lastStoreIdRequested, reset = false)
+        }
+    }
+
+    fun searchCachedDeals(query: String){
+        viewModelScope.launch {
+            _deals.value = repository.searchCachedDeals(query)
+        }
+    }
+
+    fun searchDealByTitle(title: String){
+        viewModelScope.launch {
+            _deals.value = repository.searchByTitle(title)
+        }
+    }
+
+    fun getCachedDeals(){
+        viewModelScope.launch {
+            _deals.value = repository.getCachedDeals();
+        }
+    }
 }
