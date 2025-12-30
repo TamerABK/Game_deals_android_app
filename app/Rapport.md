@@ -121,6 +121,14 @@ J’ai créé trois DAO, un pour chaque table : **DealDao.kt**, **StoreDao.kt** 
 
 **TopBar** est une fonction composable qui crée la barre supérieure pour les pages des magasins et des favoris. Elle inclut un bouton burger pour la navigation via le tiroir latéral et la barre de recherche comme titre. La fonctionnalité du tiroir se trouve dans la MainActivity, qui appelle la barre supérieure lorsque le bouton burger est cliqué.
 
+![Screenshot](https://i.postimg.cc/1zw9TZbG/Top-Bar.png)
+
+Top bar with drawer closed 
+
+![Screenshot](https://i.postimg.cc/Fzgpn1x5/Drawer.png) 
+
+Top bar with drawer opened
+
 ### SearchBar.kt
 
 **SearchBar** est la fonction composable qui crée la barre de recherche. Sa fonctionnalité est divisée en deux parties : le champ de texte, qui effectue une recherche locale pendant la saisie, et le bouton de recherche, qui déclenche un appel API lors du clic avec la requête saisie. L’ombre derrière la barre est réalisée à l’aide d’un modificateur personnalisé **drawBehind**.
@@ -129,24 +137,49 @@ J’ai créé trois DAO, un pour chaque table : **DealDao.kt**, **StoreDao.kt** 
 
 **StoreSelector** est une fonction composable qui crée une liste horizontale des magasins parmi lesquels l’utilisateur peut choisir. Elle affiche les logos des magasins et met en évidence celui qui est sélectionné. Lorsqu’un magasin est sélectionné, un appel est effectué via le DealViewModel pour récupérer les offres correspondantes. Elle utilise **LazyRow** et les données des magasins actifs du ViewModel pour alimenter la liste.
 
+![Screenshot](https://i.postimg.cc/YCk0H0fW/Store-Selector.png)
+
 ### GameList.kt
 
 **GameList** est utilisée sur la page des magasins pour afficher la liste des offres de jeux. Pour des raisons esthétiques, et en raison de l’incohérence des tailles des miniatures fournies par l’API, la liste sépare les offres selon leur ratio d’aspect, avec les images paysage et portrait dans des listes distinctes. Elle conserve plusieurs états sauvegardables nécessaires à son fonctionnement en raison de la complexité liée aux tailles d’images et aux différentes mises en page.
+
+![Screenshot](https://i.postimg.cc/DzwN4VKQ/Game-List.png)
+
 
 ### FavoritesPage.kt
 
 **FavoritesPage** apparaît lorsque l’utilisateur sélectionne la page des favoris depuis le tiroir. C’est techniquement le composable le plus simple, car il se compose uniquement d’une **LazyColumn** et d’un texte, sans séparation paysage/portrait ni mise en page paysage.  
 Il partage le même composable **PromoCard** que *GameList*, alimenté avec *favorite_deals*, et possède le même comportement pour l’affichage de *DetailsPage*. La page des favoris peut également utiliser la barre de recherche pour filtrer les offres favorites.
 
+![Screenshot](https://i.postimg.cc/ZYg0Xzch/Favorites-Page.png)
+
 ### PromoCard.kt
 
 **PromoCard** est utilisée à la fois dans *GameList* et *FavoritesPage* pour afficher une offre individuelle. Elle montre la miniature du jeu avec une bannière indiquant la réduction. Elle est cliquable et affiche une *DetailsPage* en plein écran.  
 Elle utilise **imageSizeCache** et est l’élément responsable de remplir ce cache lors du chargement des images. La carte reste cachée jusqu’à ce que l’image soit chargée et correctement dimensionnée, en respectant un ratio de 24/9 (paysage) ou 12/16 (portrait).
 
+![Screenshot](https://i.postimg.cc/WbZNqFPX/Promo-Card.png) 
+
+Landscape Card 
+
+![Screenshot](https://i.postimg.cc/PqQzX5xd/Portrait-Card.png) 
+
+Portrait Card
+
 ### DetailsPage.kt
 
 **DetailsPage** est un composable plein écran qui apparaît lorsqu’une **PromoCard** est cliquée. Il affiche des informations détaillées sur l’offre sélectionnée, notamment le titre, les prix, les économies, le nom du magasin, la note, etc.  
 C’est le composable le plus complexe en termes de mise en page, divisé en plusieurs sous-composables pour gérer l’affichage paysage avec des colonnes distinctes. Il inclut un bouton favori pour ajouter ou retirer le jeu des favoris, ainsi qu’un bouton permettant d’accéder à la page du magasin via un lien externe.
+
+![Screenshot](https://i.postimg.cc/bJ4qJb3q/Details-Page.png) 
+
+Landscape Details Page
+
+![Screenshot](https://i.postimg.cc/DyLpRsGR/Details-Page-Portrait.png)
+
+
+Portrait Details Page
+
 
 ## Difficultés rencontrées
 
