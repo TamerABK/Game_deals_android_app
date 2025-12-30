@@ -15,8 +15,8 @@ interface FavoriteGameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addFavorite(favorite: FavoriteGame)
 
-    @Delete
-    suspend fun removeFavorite(favorite: FavoriteGame)
+    @Query("DELETE FROM favoriteGames WHERE id = :id")
+    suspend fun removeFavorite(id: String)
 
     @Query("SELECT EXISTS(SELECT 1 FROM favoriteGames WHERE id = :id)")
     suspend fun isFavorite(id: String): Boolean

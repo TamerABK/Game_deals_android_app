@@ -17,8 +17,8 @@ val acuminFont = FontFamily(Font(R.font.acuminvariableconcept, FontWeight.Normal
 val SectionHeader = TextStyle(
     fontFamily = beboFont,
     fontWeight = FontWeight.ExtraBold,
-    fontSize = 32.sp,
-    letterSpacing = 1.sp
+    fontSize = 25.sp,
+    letterSpacing = 2.sp
 )
 
 val DealHeader = TextStyle(

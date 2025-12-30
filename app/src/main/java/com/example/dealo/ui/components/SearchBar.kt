@@ -125,7 +125,7 @@ fun SearchBar(
                     onValueChange(it.text)
                 },
                 singleLine = true,
-                cursorBrush = SolidColor(Color.Transparent), // hide default cursor
+                cursorBrush = SolidColor(Color.Transparent),
                 onTextLayout = { layoutResult = it },
                 textStyle = seacrhBarTextStyle,
                 modifier = Modifier
@@ -135,7 +135,7 @@ fun SearchBar(
                         val lr = layoutResult ?: return@drawBehind
                         val sel = tfv.selection
                         val offset = sel.end.coerceIn(0, tfv.text.length)
-                        val rect = lr.getCursorRect(offset) // caret rect
+                        val rect = lr.getCursorRect(offset)
                         val cw = with(density) { cursorWidth.toPx() }
                         val ch = rect.height * cursorHeightFactor
                         val cx = rect.left

@@ -7,7 +7,7 @@ val BlueGradientStart = Color(0xFF0078FF)
 val BlueGradientEnd = Color(0xFF6A00FF)
 
 val NeonYellow = Color(0xFFFFF22E)
-val NeonCyan = Color(0xFF00F8FF)
+val NeonCyan = Color(0xFF00FFF1)
 val NeonPink = Color(0xFFFF00C8)
 
 val TextWhite = Color(0xFFFFFFFF)

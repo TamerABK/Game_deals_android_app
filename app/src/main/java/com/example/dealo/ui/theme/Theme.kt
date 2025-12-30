@@ -39,17 +39,24 @@ private val DarkColorScheme = darkColorScheme(
     onTertiary = TextBlack
 )
 
-private val LightGradient = Brush.verticalGradient(
+val LightGradient = Brush.verticalGradient(
     colors = listOf(
         BlueGradientStart,
         BlueGradientEnd
     )
 )
 
-private val DarkGradient = Brush.verticalGradient(
+val DarkGradient = Brush.verticalGradient(
     colors = listOf(
         SurfaceDark,
         BlueGradientEnd
+    )
+)
+
+val TestGradient = Brush.horizontalGradient(
+    colors = listOf(
+        Color.Red,
+        Color.Blue
     )
 )
 
